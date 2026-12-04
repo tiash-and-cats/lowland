@@ -1,6 +1,7 @@
-export const Lowland = {
+export default const Lowland = {
   // OH NO, IT'S ANOTHER JS FRAMEWORK!
-  // Pretty much just Alpine with JSX.
+  // Pretty much just reactive JSX for Web Components.
+  // Inspired by Alpine.js.
   
   // Components are functions with the signature (props, state).
   // NO useState!
