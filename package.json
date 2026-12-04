@@ -1,0 +1,28 @@
+{
+  "name": "lowland",
+  "version": "2026.12.0",
+  "description": "",
+  "main": "lowland.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "bin": {
+    "lowland": "./cli.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "files": [
+    "builder.js",
+    "dev.js",
+    "lowland.js",
+    "cli.js"
+  ], 
+  "dependencies": {
+    "@babel/core": "^8.1.5",
+    "@babel/plugin-transform-react-jsx": "^8.1.5",
+    "cheerio": "^1.2.0",
+    "ws": "^8.23.1"
+  }
+}
