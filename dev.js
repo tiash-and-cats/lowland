@@ -4,7 +4,7 @@ import fsSync from "fs";
 import fs from "fs/promises";
 import path from "path";
 import http from "http";
-import { WebSocketServer } from "ws"; // <-- 1. Import WebSocketServer
+import { WebSocketServer } from "ws";
 import { buildDir } from "./builder.js";
 
 const PORT = 3000;

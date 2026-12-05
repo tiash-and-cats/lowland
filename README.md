@@ -15,8 +15,6 @@ Lowland.js brings reactive UI down to sea level. A lightweight, zero-virtual-DOM
 
 Scaffold a new project:
 
-> This code will work when Lowland.js makes it to NPM! It's Coming Soon^TM^.
-
 ``` bash
 npm create lowland@latest my-app
 cd my-app
@@ -81,7 +79,9 @@ export default defineConfig({
 
 ## Versioning
 
-Lowland.js uses **Calendar Versioning (CalVer)** in `YYYY.MM.MICRO` format (starting at `v2026.12.0`).
+Lowland.js uses **calendar versioning (CalVer)** in `YYYY.MM.MICRO` format (starting at `v2026.12.0`).
+
+`create-lowland` uses **revision-based versioning** in `0.REVISION.0` format (starting at `v0.1.0`).
 
 ## License
 

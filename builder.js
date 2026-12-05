@@ -9,7 +9,7 @@ export function processHtmlSource(html, transHtml) {
   // Load the HTML into Cheerio
   const $ = cheerio.load(html);
 
-  // 1. Automatically update any .jsx script tags to .js
+  // Automatically update any .jsx script tags to .js
   $("script").each((_, el) => {
     const src = $(el).attr("src");
     if (src && src.endsWith(".jsx")) {
@@ -17,7 +17,7 @@ export function processHtmlSource(html, transHtml) {
     }
   });
 
-  // 2. Auto-inject an import map if it doesn't already exist
+  // Auto-inject an import map if it doesn't already exist
   if ($('script[type="importmap"]').length === 0) {
     $("head").prepend(`
       <script type="importmap">

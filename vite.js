@@ -6,7 +6,7 @@ export default function lowland() {
     
     enforce: "pre",
 
-    // Automatically injects the necessary JSX parser hints for Vite's scanner 
+    // automatically injects the necessary JSX parser hints for Vite's scanner 
     // so the user never has to touch their vite.config.js beyond adding the plugin.
     config() {
       return {
@@ -20,7 +20,6 @@ export default function lowland() {
       };
     },
 
-    // Your custom builder handles the actual source transformation
     async transform(code, id) {
       if (!id.endsWith(".jsx")) return null;
 
