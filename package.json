@@ -6,6 +6,10 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
   },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tiash-and-cats/lowland"
+  }
   "bin": { "lowland": "cli.js" },
   "keywords": [],
   "author": "",
