@@ -23,7 +23,12 @@ export default function lowland() {
     async transform(code, id) {
       if (!id.endsWith(".jsx")) return null;
 
-      const result = await buildFileSource(id, code, { sourceMaps: "inline" });
+      const result = await buildFileSource(
+        id,
+        code,
+        { sourceMaps: true }
+      );
+
       return {
         code: result.code,
         map: result.map,

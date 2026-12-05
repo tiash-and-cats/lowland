@@ -3,7 +3,11 @@ const Lowland = {
   // Pretty much just reactive JSX for Web Components.
   // Inspired by Alpine.js.
   
-  // Components are functions with the signature (props, state).
+  // Components are either functions with the signature (props, state, ctx)...
+  // ...or classes with a constructor with signature (props, ctx) and a render() method.
+  
+  // Why class components? To prevent Functional Hell.
+  
   // NO useState!
   
   FRAG: Symbol("Lowland.FRAG"),
@@ -22,9 +26,16 @@ const Lowland = {
     }
   },
   
+  NO_WARN_USE_WEIRD: false,
+  
   e(tag, attr, ...children) {
-    const e = tag != this.FRAG ? document.createElement(tag) : document.createDocumentFragment();
-    if (tag != this.FRAG) {
+    let e;
+    if (typeof tag === "string") {
+      e = document.createElement(tag);
+    } else if (tag == this.FRAG) {
+      e = document.createDocumentFragment();
+    }
+    if (tag !== this.FRAG) {
       if (attr) {
         for (const [k, v] of Object.entries(attr)) {
           if (k.startsWith("on") && typeof v === "function") {
@@ -42,6 +53,10 @@ const Lowland = {
   },
   
   create(component) {
+    const isClass =
+      typeof component === "function" &&
+      typeof component.prototype?.render === "function";
+    
     return class extends HTMLElement {
       constructor() {
         super();
@@ -65,13 +80,74 @@ const Lowland = {
             }
           }
         });
+        
+        this._ctx = {
+          element: this,
+          
+          get children() {
+            return self._children;
+          },
+          
+          once(fn) {
+            if (isClass && !Lowland.NO_WARN_USE_WEIRD) console.warn(`\
+Lowland.js: You probably shouldn't use ctx.once inside a class component.
+  Class components can usually use the constructor instead.
+  If this is intentional, please set Lowland.NO_WARN_USE_WEIRD to true.`);
+            
+            if (!self._initialized) {
+              fn();
+              self._initialized = true;
+            }
+          },
+          
+          shadow(mode = "open") {
+            self._container = self.shadowRoot ?? self.attachShadow({ mode });
+          },
+          
+          fields(obj, key, value) {
+            if (!isClass && !Lowland.NO_WARN_USE_WEIRD) console.warn(`\
+Lowland.js: You probably shouldn't use ctx.fields inside a function component.
+  Function components can usually use state instead.
+  If this is intentional, please set Lowland.NO_WARN_USE_WEIRD to true.`);
+
+            if (typeof key === "object") {
+              for (const [k, v] of Object.entries(key)) {
+                this.fields(obj, k, v);
+              }
+              return;
+            }
+
+            let current = value;
+
+            Object.defineProperty(obj, key, {
+              get() {
+                return current;
+              },
+              set(v) {
+                current = v;
+                self.render();
+              },
+              enumerable: true,
+              configurable: true
+            });
+          }
+        }
+        
+        this._initialized = false;
+        this._container = this;
       }
 
       connectedCallback() {
         for (const attr of this.getAttributeNames()) {
           this._attrs[attr] = this.getAttribute(attr);
         }
+        this._children = [...this.children];
         this._observer.observe(this, { attributes: true });
+        
+        if (isClass) {
+          this._inst = new component(this._attrs, this._ctx);
+        }
+        
         this.render();
       }
 
@@ -84,8 +160,9 @@ const Lowland = {
 
         this._rendering = true;
         try {
-          const el = component(this._attrs, this._state);
-          this.replaceChildren(el);
+          const el = !isClass ? component(this._attrs, this._state, this._ctx) : this._inst.render();
+          
+          this._container.replaceChildren(el);
         } finally {
           this._rendering = false;
         }

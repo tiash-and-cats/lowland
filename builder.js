@@ -23,7 +23,7 @@ export function processHtmlSource(html, transHtml) {
       <script type="importmap">
         {
           "imports": {
-            "@tiash-and-cats/lowland": "./lowland.js"
+            "@tiash-and-cats/lowland": "/lowland.js"
           }
         }
       </script>
@@ -68,7 +68,7 @@ async function buildFile(src, dst, options) {
   await fs.writeFile(dst, result.code);
 }
 
-export async function buildDir(srcDir, dstDir, trans) {
+export async function buildDir(srcDir, dstDir, trans, root = true) {
   const entries = await fs.readdir(srcDir, {
     withFileTypes: true
   });
@@ -97,12 +97,18 @@ export async function buildDir(srcDir, dstDir, trans) {
       );
       console.log("  built", src);
     } else {
+      await fs.mkdir(path.dirname(dst), {
+        recursive: true
+      });
+
       await fs.copyFile(src, dst);
     }
   }
   
-  await fs.copyFile(path.join(import.meta.dirname, "lowland.js"), path.join(dstDir, "lowland.js"));
-  console.log("  copied lowland.js");
+  if (root) {
+    await fs.copyFile(path.join(import.meta.dirname, "lowland.js"), path.join(dstDir, "lowland.js"));
+    console.log("  copied lowland.js");
+  }
 }
 
 export async function main() {

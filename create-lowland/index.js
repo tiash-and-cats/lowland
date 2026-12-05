@@ -38,7 +38,7 @@ async function scaffold() {
 <body>
   <h1>Hello from Lowland.js!</h1>
   <x-counter></x-counter>
-  <script src="./index.js" type="module"></script>
+  <script src="./index.jsx" type="module"></script>
 </body>
 </html>`);
 

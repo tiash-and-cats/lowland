@@ -49,10 +49,10 @@ async function startServer() {
 
     try {
       const content = await fs.readFile(filePath);
-      start(200, { "Content-Type": contentType });
+      start(200, { "Content-Type": contentType + "; charset=utf-8" });
       res.end(content, "utf-8");
     } catch (error) {
-      start(404, { "Content-Type": "text/plain" });
+      start(404, { "Content-Type": "text/plain; charset=utf-8" });
       res.end("404 Not Found");
     }
   });
