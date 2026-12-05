@@ -13,10 +13,9 @@ async function scaffold() {
   console.log(`creating a new Lowland app in ${targetDir}...`);
 
   try {
-    // Create directories
     await fs.mkdir(path.join(targetDir, "src"), { recursive: true });
 
-    // 1. Create app package.json referencing your lowland framework
+    // create app package.json
     await fs.writeFile(path.join(targetDir, "package.json"), JSON.stringify({
       name: projectName,
       version: "0.1.0",
@@ -26,11 +25,11 @@ async function scaffold() {
         "build": "lowland build"
       },
       dependencies: {
-        "lowland": "latest"
+        "@tiash-and-cats/lowland": "latest"
       }
     }, null, 2));
 
-    // 2. Create index.html template
+    // create index.html template
     await fs.writeFile(path.join(targetDir, "src", "index.html"), `<!DOCTYPE html>
 <html>
 <head>
@@ -43,7 +42,7 @@ async function scaffold() {
 </body>
 </html>`);
 
-    // 3. Create entry JSX file
+    // create entry JSX file
     await fs.writeFile(path.join(targetDir, "src", "index.jsx"), `import Lowland from "@tiash-and-cats/lowland";
 
 function Counter(props, state) {
