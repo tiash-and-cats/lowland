@@ -1,14 +1,12 @@
 {
-  "name": "lowland",
+  "name": "@tiash-and-cats/lowland",
   "version": "2026.12.0",
   "description": "",
   "main": "lowland.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "bin": {
-    "lowland": "./cli.js"
-  },
+  "bin": { "lowland": "./cli.js" },
   "keywords": [],
   "author": "",
   "license": "ISC",
@@ -18,7 +16,8 @@
     "dev.js",
     "lowland.js",
     "cli.js"
-  ], 
+  ],
+  "publishConfig": { "access": "public" },
   "dependencies": {
     "@babel/core": "^8.1.5",
     "@babel/plugin-transform-react-jsx": "^8.1.5",

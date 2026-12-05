@@ -21,8 +21,8 @@ switch (command) {
 Lowland Framework CLI
 
 Usage:
-  npx lowland new <name>   Scaffold a new project
   npx lowland dev          Start the development server with live-reload
+  npx lowland build        Build production files
     `.trim());
     break;
 }

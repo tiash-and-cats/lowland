@@ -1,4 +1,4 @@
-export default const Lowland = {
+const Lowland = {
   // OH NO, IT'S ANOTHER JS FRAMEWORK!
   // Pretty much just reactive JSX for Web Components.
   // Inspired by Alpine.js.
@@ -23,16 +23,15 @@ export default const Lowland = {
   },
   
   e(tag, attr, ...children) {
-    if (tag === this.FRAG) {
-      return children;
-    }
-    const e = document.createElement(tag);
-    if (attr) {
-      for (const [k, v] of Object.entries(attr)) {
-        if (k.startsWith("on") && typeof v === "function") {
-          e.addEventListener(k.slice(2).toLowerCase(), v);
-        } else {
-          e.setAttribute(k, v);
+    const e = tag != this.FRAG ? document.createElement(tag) : document.createDocumentFragment();
+    if (tag != this.FRAG) {
+      if (attr) {
+        for (const [k, v] of Object.entries(attr)) {
+          if (k.startsWith("on") && typeof v === "function") {
+            e.addEventListener(k.slice(2).toLowerCase(), v);
+          } else {
+            e.setAttribute(k, v);
+          }
         }
       }
     }
@@ -42,7 +41,7 @@ export default const Lowland = {
     return e;
   },
   
-  makeWebComponent(component) {
+  create(component) {
     return class extends HTMLElement {
       constructor() {
         super();
@@ -93,4 +92,6 @@ export default const Lowland = {
       }
     }
   }
-}
+};
+
+export default Lowland;

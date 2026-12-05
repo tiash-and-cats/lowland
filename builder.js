@@ -5,9 +5,7 @@ import path from "path";
 import { transformAsync } from "@babel/core";
 import * as cheerio from "cheerio";
 
-async function processHtml(srcPath, dstPath, transHtml) {
-  const html = await fs.readFile(srcPath, "utf8");
-  
+export function processHtmlSource(html, transHtml) {
   // Load the HTML into Cheerio
   const $ = cheerio.load(html);
 
@@ -25,7 +23,7 @@ async function processHtml(srcPath, dstPath, transHtml) {
       <script type="importmap">
         {
           "imports": {
-            "lowland": "./lowland.js"
+            "@tiash-and-cats/lowland": "./lowland.js"
           }
         }
       </script>
@@ -33,15 +31,19 @@ async function processHtml(srcPath, dstPath, transHtml) {
   }
   
   transHtml($);
-
-  await fs.mkdir(path.dirname(dstPath), { recursive: true });
-  await fs.writeFile(dstPath, $.html());
+  
+  return $.html();
 }
 
-async function buildFile(src, dst, options) {
-  const code = await fs.readFile(src, "utf8");
+async function processHtml(srcPath, dstPath, transHtml) {
+  const html = await fs.readFile(srcPath, "utf8");
 
-  const result = await transformAsync(code, {
+  await fs.mkdir(path.dirname(dstPath), { recursive: true });
+  await fs.writeFile(dstPath, processHtmlSource(html, transHtml));
+}
+
+export async function buildFileSource(src, code, options) {
+  return await transformAsync(code, {
     babelrc: false,
     configFile: false,
     filename: src,
@@ -55,6 +57,12 @@ async function buildFile(src, dst, options) {
     ]],
     ...options
   });
+}
+
+async function buildFile(src, dst, options) {
+  const code = await fs.readFile(src, "utf8");
+
+  const result = await buildFileSource(src, code, options);
 
   await fs.mkdir(path.dirname(dst), { recursive: true });
   await fs.writeFile(dst, result.code);

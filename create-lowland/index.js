@@ -44,7 +44,7 @@ async function scaffold() {
 </html>`);
 
     // 3. Create entry JSX file
-    await fs.writeFile(path.join(targetDir, "src", "index.jsx"), `import { Lowland } from "lowland";
+    await fs.writeFile(path.join(targetDir, "src", "index.jsx"), `import { Lowland } from "@tiash-and-cats/lowland";
 
 function Counter(props, state) {
   return (
@@ -54,10 +54,7 @@ function Counter(props, state) {
   );
 }
 
-customElements.define(
-  "x-counter",
-  Lowland.makeWebComponent(Counter)
-);`);
+customElements.define("x-counter", Lowland.create(Counter));`);
 
     execSync('npm install', { cwd: targetDir, stdio: 'inherit', shell: true });
 
