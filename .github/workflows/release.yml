@@ -1,0 +1,52 @@
+name: npm - upload package
+
+on:
+  push:
+    tags:
+      - "v20[0-9][0-9].[0-9][0-9].[0-9]*"
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: npm-package 
+
+    steps:
+      - name: Validate tag format
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          
+          # Validates YYYY.MM.MICRO format (e.g. 2026.12.0)
+          if ! [[ "$TAG" =~ ^20[0-9][0-9]\.(0?[1-9]|1[0-2])\.[0-9]+$ ]]; then
+            echo "Invalid CalVer tag: $TAG"
+            echo "Expected format: vYYYY.MM.MICRO (e.g. v2026.12.0)"
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false  # never use caching in release builds
+
+      - name: Validate package version
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          ACTUAL=$(node -p "JSON.parse(require('fs').readFileSync('package.json')).version")
+          
+          if [ "$ACTUAL" != "$TAG_VERSION" ]; then
+            echo "Expected package version $TAG_VERSION"
+            echo "Found package version $ACTUAL"
+            exit 1
+          fi
+
+      - name: Publish package
+        run: npm stage publish --provenance --access public
