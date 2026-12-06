@@ -42,6 +42,11 @@ Passed as the final argument to function components and the second argument to c
 - **Description**: Executes the provided function only once during the component's initial connection lifecycle. Useful for setting up initial state in function components (equivalent to `useEffect` with an empty dependency array).
 - *Note: Primarily intended for function components.*
 
+### `ctx.cleanup(fn)`
+- **Parameters**: `fn` (Function)
+- **Description**: Executes the provided function when the element is removed from the DOM.
+- *Note: Primarily intended for function components.*
+
 ### `ctx.shadow(mode = "open")`
 - **Parameters**: `mode` (String: `"open"` or `"closed"`)
 - **Description**: Attaches a `ShadowRoot` to the host element and redirects all subsequent render outputs to encapsulate styles and markup.
@@ -54,16 +59,16 @@ Passed as the final argument to function components and the second argument to c
 - **Description**: Defines reactive property getters and setters on the target object. Mutating any field automatically triggers a component re-render.
 - *Note: Primarily intended for class components.*
 
----
+## Reactivity and lifecycle
 
-## Reactivity & Lifecycle
-
-### Function Components
+### Function components
 - **Signature**: `(props, state, ctx)`
 - **State Management**: The `state` parameter is a reactive `Proxy`. Mutating any property on `state` (e.g., `state.count++`) automatically queues a re-render.
 - **Props & Attributes**: `props` is a dictionary of the element's current HTML attributes, automatically updated via `MutationObserver` when attributes change.
+- **Lifecycle**: Use `ctx.once` to run a function only once during initialization, and `ctx.cleanup` to register a function as the cleanup function.
 
-### Class Components
+### Class components
 - **Signature**: Constructor takes `(props, ctx)`. Requires a `render()` method.
 - **State Management**: Uses `ctx.fields(this, { ... })` to declare reactive instance properties. Assigning new values to these properties triggers `render()`.
 - **Lifecycle Methods**: Native Web Component callbacks (`connectedCallback`, `disconnectedCallback`, `attributeChangedCallback`) are handled automatically by the framework wrapper.
+- **Lifecycle**: Write initialization in the constructor instead of `ctx.once`, and the `cleanup` method of the class is automatically registered as the cleanup function if present.

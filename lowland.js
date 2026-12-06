@@ -81,6 +81,8 @@ const Lowland = {
           }
         });
         
+        this._cleanup = () => {};
+        
         this._ctx = {
           element: this,
           
@@ -98,6 +100,15 @@ Lowland.js: You probably shouldn't use ctx.once inside a class component.
               fn();
               self._initialized = true;
             }
+          },
+          
+          cleanup(fn) {
+            if (isClass && !Lowland.NO_WARN_USE_WEIRD) console.warn(`\
+Lowland.js: You probably shouldn't use ctx.cleanup inside a class component.
+  Class components can usually define the cleanup method instead.
+  If this is intentional, please set Lowland.NO_WARN_USE_WEIRD to true.`);
+            
+            self._cleanup = fn;
           },
           
           shadow(mode = "open") {
@@ -146,6 +157,9 @@ Lowland.js: You probably shouldn't use ctx.fields inside a function component.
         
         if (isClass) {
           this._inst = new component(this._attrs, this._ctx);
+          if (this._inst.cleanup) {
+            this._cleanup = this._inst.cleanup.bind(this._inst);
+          }
         }
         
         this.render();
@@ -153,6 +167,7 @@ Lowland.js: You probably shouldn't use ctx.fields inside a function component.
 
       disconnectedCallback() {
         this._observer.disconnect();
+        this._cleanup();
       }
       
       render() {
