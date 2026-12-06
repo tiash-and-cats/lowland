@@ -7,9 +7,9 @@ Lowland.js brings reactive UI down to sea level. A lightweight, zero-virtual-DOM
 
 **No `useState` or hooks:** Components are either plain functions with a `(props, state, ctx)` signature (mutating `state` automatically triggers a re-render) or classes with a constructor with signature `(props, ctx)` and a `render` method.
 
-**Native Web Components:** Wrap any functional component with `Lowland.create()` and use it anywhere in plain HTML.
+**Native Web Components:** Wrap any component with `Lowland.create()` and use it anywhere in plain HTML. (Remember to register it in the custom elements registry, however!)
 
-**Zero-config JSX & live reload:** Ships with a built-in CLI (`lowland dev`, `lowland build`) and project scaffolder (`create-lowland`).
+**Zero-config JSX & live reload:** Ships with a built-in CLI (`lowland dev`, `lowland build`) and project scaffolder (`npm init lowland`).
 
 **No virtual DOM:** JSX evaluates to a plain `HTMLElement` or `DocumentFragment` (for fragments).
 
@@ -18,7 +18,15 @@ Lowland.js brings reactive UI down to sea level. A lightweight, zero-virtual-DOM
 Scaffold a new project:
 
 ``` bash
-npm create lowland@latest my-app
+npm init lowland@latest my-app
+cd my-app
+npm run dev
+```
+
+Or using Vite:
+
+``` bash
+npm init lowland@latest my-app --vite
 cd my-app
 npm run dev
 ```
@@ -51,7 +59,7 @@ function Counter(props, state, ctx) {
 customElements.define("x-counter", Lowland.create(Counter));
 ```
 
-..or a class component. Class components need a constructor that takes `(props, ctx)` and a `render` method returning JSX. They are best for large components
+...or a class component. Class components need a constructor that takes `(props, ctx)` and a `render` method returning JSX. They are best for large components where you might accidentally get stuck in a **God Function**, which is not ideal.
 
 ``` jsx
 import Lowland from "@tiash-and-cats/lowland";
@@ -89,6 +97,8 @@ Then use your registered custom element in `src/index.html`. Attributes passed t
   </body>
 </html>
 ```
+
+> Unlike React, Lowland.js prioritizes both function and class components when developing features to satisfy both the *Functional Tribe* and the *OOP Clan*. 
 
 ## Types package
 
