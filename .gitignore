@@ -1,0 +1,5 @@
+*
+!.gitignore
+!tmpl.tgz
+!vite.tgz
+!README.md
