@@ -26,7 +26,7 @@ npm run dev
 Or using Vite:
 
 ``` bash
-npm init lowland@latest my-app --vite
+npm init lowland@latest my-app -- --vite
 cd my-app
 npm run dev
 ```
