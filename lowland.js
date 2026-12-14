@@ -12,17 +12,15 @@ const Lowland = {
   
   FRAG: Symbol("Lowland.FRAG"),
   
-  dom: {
-    append(parent, child) {
-      if (Array.isArray(child)) {
-        child.forEach(c => this.append(parent, c));
-      } else if (child instanceof Node) {
-        parent.appendChild(child);
-      } else if (child != null && child !== false) {
-        parent.appendChild(
-          document.createTextNode(String(child))
-        );
-      }
+  append(parent, child) {
+    if (Array.isArray(child)) {
+      child.forEach(c => this.append(parent, c));
+    } else if (child instanceof Node) {
+      parent.appendChild(child);
+    } else if (child != null && child !== false) {
+      parent.appendChild(
+        document.createTextNode(String(child))
+      );
     }
   },
   
@@ -30,11 +28,26 @@ const Lowland = {
   
   e(tag, attr, ...children) {
     let e;
+    
+    if (attr?.noproxy !== true && Array.isArray(this.e.proxies)) {
+      for (const proxy of this.e.proxies) {
+        e = proxy.call(this, tag, attr, ...children);
+        if (e) {
+          return e;
+        }
+      }
+    }
+    
     if (typeof tag === "string") {
       e = document.createElement(tag);
     } else if (tag == this.FRAG) {
       e = document.createDocumentFragment();
     }
+    
+    if (!e) {
+      return;
+    }
+    
     if (tag !== this.FRAG) {
       if (attr) {
         for (const [k, v] of Object.entries(attr)) {
@@ -46,9 +59,11 @@ const Lowland = {
         }
       }
     }
+    
     for (const c of children) {
-      this.dom.append(e, c);
+      this.append(e, c);
     }
+    
     return e;
   },
   
@@ -141,11 +156,57 @@ Lowland.js: You probably shouldn't use ctx.fields inside a function component.
               enumerable: true,
               configurable: true
             });
+          },
+          
+          await(key, createPromise, loading, render) {
+            let state;
+
+            if (!self._promises[key]) {
+              state = { createPromise };
+              self._promises[key] = state;
+              
+              this.refresh(key);
+            } else {
+              state = self._promises[key];
+            }
+
+            if (state.error) {
+              throw state.error;
+            }
+
+            return state.done
+              ? render(state.value)
+              : loading;
+          },
+          
+          refresh(key) {
+            const state = self._promises[key];
+            const promise = state.createPromise();
+            
+            state.done = false;
+            state.value = undefined;
+            state.error = undefined;
+            self.render();
+
+            promise.then(
+              value => {
+                state.done = true;
+                state.value = value;
+                self.render();
+              },
+              error => {
+                state.done = true;
+                state.error = error;
+                self.render();
+              }
+            );
           }
         }
         
         this._initialized = false;
         this._container = this;
+        
+        this._promises = {};
       }
 
       connectedCallback() {
@@ -166,8 +227,9 @@ Lowland.js: You probably shouldn't use ctx.fields inside a function component.
       }
 
       disconnectedCallback() {
-        this._observer.disconnect();
         this._cleanup();
+        this._observer.disconnect();
+        this._promises = {};
       }
       
       render() {
@@ -185,5 +247,7 @@ Lowland.js: You probably shouldn't use ctx.fields inside a function component.
     }
   }
 };
+
+Lowland.e.proxies = [];
 
 export default Lowland;

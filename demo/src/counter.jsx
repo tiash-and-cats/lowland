@@ -192,11 +192,7 @@ class TodoList {
           <h2>An Authentic Lowland.js To-Do List&trade;</h2>
 
           <form onsubmit={(e) => { e.preventDefault(); this.addItem() }}>
-            {this.input}
-
-            <button class="addBtn">
-              Add
-            </button>
+            {this.input} <button class="addBtn">Add</button>
           </form>
         </div>
 
@@ -209,3 +205,230 @@ class TodoList {
 }
 
 customElements.define("x-todo", Lowland.create(TodoList));
+
+function GitHubUser(props, state, ctx) {
+  ctx.once(() => {
+    ctx.shadow();
+
+    state.username = "tiash-and-cats";
+    state.pat = "";
+
+    state.usernameInput = (
+      <input
+        class="block"
+        placeholder="GitHub username"
+      />
+    );
+
+    state.usernameInput.value = state.username;
+  });
+  
+  const getContent = () => ctx.await(
+    "user", // key
+    
+    // callback to create promise
+    () => {
+      const headers = {};
+
+      if (state.pat) {
+        headers.Authorization =
+          `Bearer ${state.pat}`;
+      }
+
+      return fetch(
+        `https://api.github.com/users/${state.username}`,
+        {
+          cache: "no-store",
+          headers
+        }
+      ).then(async res => [
+        res,
+        await res.json()
+      ]);
+    },
+    
+    // loading state
+    <div class="container">
+      <p><span class="loader"></span> Loading user...</p>
+    </div>,
+    
+    // end state
+    ([res, user]) => {        
+      if (!res.ok) {
+        if (user.message) throw new Error(`GitHub error: ${user.message}`);
+        
+        throw new Error(`GitHub gave an error code ${res.status} and we don't know why`);
+      }
+      
+      return (
+        <>
+          <img src={user.avatar_url} alt="Avatar" style="width:100%" />
+          <div class="container">
+            <h4><b>{user.login}</b></h4> 
+            <p>{user.bio}</p>
+            
+            <p>{refresh}</p>
+            
+            <hr />
+            {usernameForm}
+      
+            <hr />
+            {patForm}
+          </div>
+        </>
+      );
+    }
+  );
+  
+  const refresh = (
+    <button
+      class="block"
+      onclick={() => ctx.refresh("user") /* await the promise again */}
+    >
+      Refresh
+    </button>
+  );
+  
+  const savePat = (
+    <button
+      class="block"
+      onclick={() => {
+        state.pat = patInput.value;
+        ctx.refresh("user");
+      }}
+    >
+      Save PAT
+    </button>
+  );
+  const patInput = (
+    <input
+      class="block"
+      type="password"
+      placeholder="super secret"
+    />
+  );
+  const patForm = (
+    <>
+      <p>
+        {!state.pat ? "Enter your PAT to get a higher rate limit (it's safe, read the source code):" : "Bad PAT? Re-enter it here."}
+      </p>
+      <p>{patInput}</p>
+      <p>{savePat}</p>
+    </>
+  );
+  
+  const saveUsername = (
+    <button
+      class="block"
+      onclick={() => {
+        state.username =
+          state.usernameInput.value.trim();
+
+        ctx.refresh("user");
+      }}
+    >
+      Load User
+    </button>
+  );
+  
+  const usernameForm = (
+    <>
+      <p>Load a user:</p>
+      <p>{state.usernameInput}</p>
+      <p>{saveUsername}</p>
+    </>
+  );
+  
+  let content;
+  try {
+    content = getContent();
+  } catch (err) {
+    content = <div class="container">
+      <p style="color: red;">{err}</p>
+
+      <p>{refresh}</p>
+
+      <hr />
+      {usernameForm}
+    
+      <hr />
+      {patForm}
+    </div>;
+  }
+  
+  return (
+    <>
+      <style>
+        {`
+          * { box-sizing: border-box; }
+          
+          :host {
+            font-family: sans-serif;
+          }
+        
+          .card {
+            box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2);
+            transition: 0.3s;
+              width: 300px;
+          }
+
+          .card:hover {
+            box-shadow: 0 8px 16px 0 rgba(0,0,0,0.2);
+          }
+
+          .container {
+            padding: 2px 16px;
+          }
+          
+          .block {
+            display: block;
+            width: 100%;
+            padding: 14px 28px;
+            font-size: 16px;
+          }
+
+          button.block {
+            border: none;
+            background-color: #04AA6D;
+            color: white;
+            text-align: center;
+            cursor: pointer;
+          }
+
+          button.block:hover {
+            background-color: #ddd;
+            color: black;
+          }
+          
+          .loader {
+            display: inline-block;
+            position: relative;
+            top: 0.115em;
+            border: 0.23em solid #e0e0e0;
+            border-radius: 50%;
+            border-top: 0.23em solid #3498db;
+            width: 1em;
+            aspect-ratio: 1;
+            -webkit-animation: spin 2s linear infinite; /* Safari */
+            animation: spin 2s linear infinite;
+          }
+
+          /* Safari */
+          @-webkit-keyframes spin {
+            0% { -webkit-transform: rotate(0deg); }
+            100% { -webkit-transform: rotate(360deg); }
+          }
+
+          @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+          }
+        `}
+      </style>
+      
+      <div class="card">{content}</div>
+    </>
+  );
+}
+
+customElements.define("gh-user", Lowland.create(GitHubUser));

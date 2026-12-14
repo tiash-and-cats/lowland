@@ -23,6 +23,8 @@ Lowland Framework CLI
 Usage:
   npx lowland dev          Start the development server with live-reload
   npx lowland build        Build production files
+
+Note that the default toolchain is simply not meant for anything heavy. If you wish to do anything large, consider using the Vite plugin.
     `.trim());
     break;
 }

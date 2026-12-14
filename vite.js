@@ -33,6 +33,6 @@ export default function lowland() {
         code: result.code,
         map: result.map,
       };
-    },
+    }
   };
 }

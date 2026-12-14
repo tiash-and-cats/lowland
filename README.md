@@ -100,6 +100,8 @@ Then use your registered custom element in `src/index.html`. Attributes passed t
 
 > Unlike React, Lowland.js prioritizes both function and class components when developing features to satisfy both the *Functional Tribe* and the *OOP Clan*. 
 
+> Function and class component render methods must remain synchronous. To work with asynchronous data, use `ctx.await()`.
+
 ## Types package
 
 What types package?
@@ -112,11 +114,11 @@ What types package?
 `npx lowland build`
 > Compile JSX and bundle assets into `dist/` for production.
 
-> **NOTE:** The default build script (`npx lowland build` above) performs **no bundling** and rebuilds **all files** regardless of whether they have changed. The default dev server (`npx lowland dev` above) uses this build script to build all the files on every change. If you are doing something bigger than just a handful of files, consider using the Vite plugin described below to be more efficient.
+> **NOTE:** The default build tool performs **no bundling**. It transpiles JSX, rewrites HTML where necessary, and copies assets. For larger applications, consider using the Vite plugin for dependency optimization, bundling, and advanced tooling.
 
 ## Vite
 
-You can also use Lowland with Vite:
+For larger applications, you may prefer Vite:
 
 ``` js
 import { defineConfig } from "vite";

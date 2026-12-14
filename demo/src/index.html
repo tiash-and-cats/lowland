@@ -2,22 +2,35 @@
 <html>
 <head>
   <title>Test</title>
+  <style>
+    .container {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+  </style>
 </head>
 <body>
 
-<h1>Lowland.js test</h1>
+<h1>Lowland.js demo</h1>
 
-<x-todo>
-  <x-item checked>Buy wok</x-item>
-  <x-item checked>Buy light soy sauce</x-item>
-  <x-item>Buy spring onions</x-item>
-  <x-item>Explain the gap in my resume</x-item>
-  <x-item>Buy seafood</x-item>
-  <x-item>Get a new computer (I accidentally fried it while trying to cook)</x-item>
-  <x-item>Buy oyster sauce</x-item>
-  <x-item checked>Buy garlic</x-item>
-  <x-item>Deal with the mob outside my door because I wrote soy instead of soya</x-item>
-</x-todo>
+<main class="container">
+  <section>
+    <h3><u><i>GitHub User Account Viewer</i></u></h3>
+    <gh-user></gh-user>
+  </section>
+  <x-todo style="flex-grow: 1;">
+    <x-item checked>Buy wok</x-item>
+    <x-item checked>Buy light soy sauce</x-item>
+    <x-item>Buy spring onions</x-item>
+    <x-item>Explain the gap in my resume</x-item>
+    <x-item>Buy seafood</x-item>
+    <x-item>Get a new computer (I accidentally fried it while trying to cook)</x-item>
+    <x-item>Buy oyster sauce</x-item>
+    <x-item checked>Buy garlic</x-item>
+    <x-item>Deal with the mob outside my door because I wrote soy instead of soya</x-item>
+  </x-todo>
+</main>
 
 <script type="module" src="counter.jsx"></script>
 
